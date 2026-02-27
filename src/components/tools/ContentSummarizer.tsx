@@ -35,33 +35,46 @@ export const ContentSummarizer = () => {
 
     setIsSummarizing(true);
 
-    // Simulate API call
-    setTimeout(() => {
-      // Simple mock summarization logic for demo purposes
-      // In a real app, this would call an AI API
-      const sentences = inputText
-        .split(/[.!?]+/)
-        .filter((s) => s.trim().length > 0);
-      let summaryText = "";
+    try {
+      const token = process.env.NEXT_PUBLIC_POLLINATIONS_TOKEN || process.env.NEXT_PUBLIC_POLLINATIONS_API_KEY;
+      const headers: HeadersInit = { 'Content-Type': 'application/json' };
+      if (token) headers['Authorization'] = `Bearer ${token}`;
 
-      if (sentences.length <= 3) {
-        summaryText = inputText;
-      } else {
-        const count =
-          summaryLength === "short" ? 2 : summaryLength === "medium" ? 4 : 6;
-        summaryText =
-          sentences.slice(0, Math.min(count, sentences.length)).join(". ") +
-          ".";
-      }
+      let systemPrompt = "You are a highly efficient assistant that summarizes text.";
+      if (summaryLength === "short") systemPrompt += " Provide a short, concise summary using a few bullet points.";
+      else if (summaryLength === "medium") systemPrompt += " Provide a medium-length paragraph summary.";
+      else if (summaryLength === "long") systemPrompt += " Provide a detailed, comprehensive summary capturing all key points.";
 
-      setSummary(summaryText);
-      setIsSummarizing(false);
+      const response = await fetch("https://gen.pollinations.ai/v1/chat/completions", {
+        method: "POST",
+        headers,
+        body: JSON.stringify({
+          model: "openai",
+          messages: [
+            { role: "system", content: systemPrompt },
+            { role: "user", content: `Please summarize the following text:\n\n${inputText}` }
+          ]
+        })
+      });
+
+      if (!response.ok) throw new Error("Failed to summarize");
+      
+      const result = await response.json();
+      setSummary(result.choices[0].message.content);
 
       toast({
         title: "Success!",
         description: "Content summarized successfully",
       });
-    }, 1500);
+    } catch (error) {
+      toast({
+        title: "Summarization failed",
+        description: "Failed to generate summary. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSummarizing(false);
+    }
   };
 
   const copyToClipboard = async () => {

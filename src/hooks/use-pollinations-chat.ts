@@ -6,7 +6,7 @@ export interface ChatMessage {
 }
 
 export interface PollinationsChatOptions {
-  model?: 'openai' | 'mistral';
+  model?: 'openai' | 'gemini-fast' | 'mistral' | 'claude-fast';
   temperature?: number;
   max_tokens?: number;
   reasoning_effort?: 'minimal' | 'low' | 'medium' | 'high';
@@ -28,41 +28,28 @@ export function usePollinationsChat(
       content: userMessage
     };
 
-    setMessages(prev => [...prev, newUserMessage]);
+    setMessages((prev: any[]) => [...prev, newUserMessage]);
     setLoading(true);
     setError(null);
 
     try {
-      const token = process.env.NEXT_PUBLIC_POLLINATIONS_TOKEN;
+      const token = process.env.NEXT_PUBLIC_POLLINATIONS_TOKEN || process.env.NEXT_PUBLIC_POLLINATIONS_API_KEY;
       const headers: HeadersInit = {
         'Content-Type': 'application/json'
       };
       
-      if (token) {
-        headers['Authorization'] = `Bearer ${token}`;
-      }
+      if (token) headers['Authorization'] = `Bearer ${token}`;
 
       const payload: Record<string, unknown> = {
         model: options.model || 'openai',
         messages: [...messages, newUserMessage]
       };
 
-      // Don't send temperature for free tier - only default (1) is supported
-      // if (options.temperature !== undefined && options.temperature !== 1) {
-      //   payload.temperature = options.temperature;
-      // }
       if (options.max_tokens !== undefined) {
         payload.max_tokens = options.max_tokens;
       }
-      // Don't send reasoning_effort for free tier
-      // if (options.reasoning_effort && options.model === 'openai') {
-      //   payload.reasoning_effort = options.reasoning_effort;
-      // }
 
-      // Use token in URL if available
-      const url = token 
-        ? `https://text.pollinations.ai/openai?token=${token}`
-        : 'https://text.pollinations.ai/openai';
+      const url = 'https://gen.pollinations.ai/v1/chat/completions';
 
       const response = await fetch(url, {
         method: 'POST',
@@ -81,7 +68,7 @@ export function usePollinationsChat(
         content: result.choices[0].message.content
       };
 
-      setMessages(prev => [...prev, assistantMessage]);
+      setMessages((prev: any[]) => [...prev, assistantMessage]);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to send message');
     } finally {

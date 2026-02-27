@@ -26,7 +26,6 @@ export function usePollinationsImage(
     }
 
     const generateImage = async () => {
-      // Clear previous image and set loading
       setImageUrl(null);
       setLoading(true);
       setError(null);
@@ -42,18 +41,14 @@ export function usePollinationsImage(
         if (options.enhance) params.append('enhance', 'true');
         if (options.private) params.append('private', 'true');
 
+        const token = process.env.NEXT_PUBLIC_POLLINATIONS_TOKEN || process.env.NEXT_PUBLIC_POLLINATIONS_API_KEY;
+        if (token) params.append('key', token);
+
         const encodedPrompt = encodeURIComponent(prompt);
-        const token = process.env.NEXT_PUBLIC_POLLINATIONS_TOKEN;
+        const baseUrl = `https://gen.pollinations.ai/image/${encodedPrompt}`;
         
-        const baseUrl = token 
-          ? `https://image.pollinations.ai/prompt/${encodedPrompt}?token=${token}`
-          : `https://image.pollinations.ai/prompt/${encodedPrompt}`;
+        const url = params.toString() ? `${baseUrl}?${params.toString()}` : baseUrl;
         
-        const url = params.toString() 
-          ? `${baseUrl}&${params.toString()}`
-          : baseUrl;
-        
-        // Wait for image to actually load before showing it
         const img = new Image();
         img.onload = () => {
           setImageUrl(url);

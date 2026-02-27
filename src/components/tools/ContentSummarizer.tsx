@@ -60,7 +60,9 @@ export const ContentSummarizer = () => {
       if (!response.ok) throw new Error("Failed to summarize");
       
       const result = await response.json();
-      setSummary(result.choices[0].message.content);
+      const content = result.choices?.[0]?.message?.content;
+      if (!content) throw new Error("Empty response from API");
+      setSummary(content);
 
       toast({
         title: "Success!",

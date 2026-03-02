@@ -36,9 +36,7 @@ export const ContentSummarizer = () => {
     setIsSummarizing(true);
 
     try {
-      const token = process.env.NEXT_PUBLIC_POLLINATIONS_TOKEN || process.env.POLLINATIONS_API_KEY;
       const headers: HeadersInit = { 'Content-Type': 'application/json' };
-      if (token) headers['Authorization'] = `Bearer ${token}`;
 
       let systemPrompt = "You are a highly efficient assistant that summarizes text.";
       if (summaryLength === "short") systemPrompt += " Provide a short, concise summary using a few bullet points.";
@@ -47,15 +45,13 @@ export const ContentSummarizer = () => {
 
       const defaultModel = process.env.NEXT_PUBLIC_POLLINATIONS_TEXT_MODEL || "openai";
 
-      const response = await fetch("https://gen.pollinations.ai/v1/chat/completions", {
+      const response = await fetch("/api/pollinations/summarize", {
         method: "POST",
         headers,
         body: JSON.stringify({
-          model: defaultModel,
-          messages: [
-            { role: "system", content: systemPrompt },
-            { role: "user", content: `Please summarize the following text:\n\n${inputText}` }
-          ]
+          inputText,
+          summaryLength,
+          systemPrompt
         })
       });
 

@@ -6,7 +6,7 @@ export interface ChatMessage {
 }
 
 export interface PollinationsChatOptions {
-  model?: 'openai' | 'gemini-fast' | 'mistral' | 'claude-fast';
+  model?: string;
   temperature?: number;
   max_tokens?: number;
   reasoning_effort?: 'minimal' | 'low' | 'medium' | 'high';
@@ -28,7 +28,7 @@ export function usePollinationsChat(
       content: userMessage
     };
 
-    setMessages((prev: any[]) => [...prev, newUserMessage]);
+    setMessages(prev => [...prev, newUserMessage]);
     setLoading(true);
     setError(null);
 
@@ -40,8 +40,10 @@ export function usePollinationsChat(
       
       if (token) headers['Authorization'] = `Bearer ${token}`;
 
+      const defaultModel = process.env.NEXT_PUBLIC_POLLINATIONS_TEXT_MODEL || 'openai';
+
       const payload: Record<string, unknown> = {
-        model: options.model || 'openai',
+        model: options.model || defaultModel,
         messages: [...messages, newUserMessage]
       };
 
@@ -68,7 +70,7 @@ export function usePollinationsChat(
         content: result.choices[0].message.content
       };
 
-      setMessages((prev: any[]) => [...prev, assistantMessage]);
+      setMessages(prev => [...prev, assistantMessage]);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to send message');
     } finally {

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 
 export interface PollinationsTextOptions {
-  model?: 'openai' | 'gemini-fast' | 'mistral';
+  model?: string;
   seed?: number;
   system?: string;
 }
@@ -33,8 +33,10 @@ export function usePollinationsText(
       setText(null);
 
       try {
+        const defaultModel = process.env.NEXT_PUBLIC_POLLINATIONS_TEXT_MODEL || 'openai';
+
         const payload: any = {
-          model: options.model || 'openai',
+          model: options.model || defaultModel,
           messages: [
             ...(options.system ? [{ role: 'system', content: options.system }] : []),
             { role: 'user', content: prompt }

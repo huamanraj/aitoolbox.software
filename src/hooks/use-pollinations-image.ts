@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 
 export interface PollinationsImageOptions {
-  model?: 'flux' | 'turbo';
+  model?: string;
   width?: number;
   height?: number;
   seed?: number;
@@ -32,8 +32,10 @@ export function usePollinationsImage(
 
       try {
         const params = new URLSearchParams();
+        const defaultModel = process.env.NEXT_PUBLIC_POLLINATIONS_IMAGE_MODEL || 'flux';
+        const modelToUse = options.model || defaultModel;
         
-        if (options.model) params.append('model', options.model);
+        if (modelToUse) params.append('model', modelToUse);
         if (options.width) params.append('width', options.width.toString());
         if (options.height) params.append('height', options.height.toString());
         if (options.seed !== undefined) params.append('seed', options.seed.toString());

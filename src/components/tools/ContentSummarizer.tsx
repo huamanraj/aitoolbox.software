@@ -45,11 +45,13 @@ export const ContentSummarizer = () => {
       else if (summaryLength === "medium") systemPrompt += " Provide a medium-length paragraph summary.";
       else if (summaryLength === "long") systemPrompt += " Provide a detailed, comprehensive summary capturing all key points.";
 
+      const defaultModel = process.env.NEXT_PUBLIC_POLLINATIONS_TEXT_MODEL || "openai";
+
       const response = await fetch("https://gen.pollinations.ai/v1/chat/completions", {
         method: "POST",
         headers,
         body: JSON.stringify({
-          model: "openai",
+          model: defaultModel,
           messages: [
             { role: "system", content: systemPrompt },
             { role: "user", content: `Please summarize the following text:\n\n${inputText}` }

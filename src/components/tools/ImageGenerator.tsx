@@ -30,11 +30,13 @@ export const ImageGenerator = () => {
     setIsGenerating(true);
 
     try {
+      const defaultModel = process.env.NEXT_PUBLIC_POLLINATIONS_IMAGE_MODEL || 'flux';
+      
       const params = new URLSearchParams({
         width,
         height,
         nologo: 'true',
-        model: 'flux'
+        model: defaultModel
       });
       
       const token = process.env.NEXT_PUBLIC_POLLINATIONS_TOKEN || process.env.POLLINATIONS_API_KEY;

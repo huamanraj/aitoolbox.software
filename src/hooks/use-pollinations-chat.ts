@@ -6,7 +6,7 @@ export interface ChatMessage {
 }
 
 export interface PollinationsChatOptions {
-  model?: 'openai' | 'mistral';
+  model?: string;
   temperature?: number;
   max_tokens?: number;
   reasoning_effort?: 'minimal' | 'low' | 'medium' | 'high';
@@ -33,36 +33,25 @@ export function usePollinationsChat(
     setError(null);
 
     try {
-      const token = process.env.NEXT_PUBLIC_POLLINATIONS_TOKEN;
+      const token = process.env.NEXT_PUBLIC_POLLINATIONS_TOKEN || process.env.POLLINATIONS_API_KEY;
       const headers: HeadersInit = {
         'Content-Type': 'application/json'
       };
       
-      if (token) {
-        headers['Authorization'] = `Bearer ${token}`;
-      }
+      if (token) headers['Authorization'] = `Bearer ${token}`;
+
+      const defaultModel = process.env.NEXT_PUBLIC_POLLINATIONS_TEXT_MODEL || 'openai';
 
       const payload: Record<string, unknown> = {
-        model: options.model || 'openai',
+        model: options.model || defaultModel,
         messages: [...messages, newUserMessage]
       };
 
-      // Don't send temperature for free tier - only default (1) is supported
-      // if (options.temperature !== undefined && options.temperature !== 1) {
-      //   payload.temperature = options.temperature;
-      // }
       if (options.max_tokens !== undefined) {
         payload.max_tokens = options.max_tokens;
       }
-      // Don't send reasoning_effort for free tier
-      // if (options.reasoning_effort && options.model === 'openai') {
-      //   payload.reasoning_effort = options.reasoning_effort;
-      // }
 
-      // Use token in URL if available
-      const url = token 
-        ? `https://text.pollinations.ai/openai?token=${token}`
-        : 'https://text.pollinations.ai/openai';
+      const url = 'https://gen.pollinations.ai/v1/chat/completions';
 
       const response = await fetch(url, {
         method: 'POST',

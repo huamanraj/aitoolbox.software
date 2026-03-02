@@ -30,10 +30,21 @@ export const ImageGenerator = () => {
     setIsGenerating(true);
 
     try {
-      const response = await fetch(
-        `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=${width}&height=${height}&nologo=true`,
-        { method: "GET" }
-      );
+      const defaultModel = process.env.NEXT_PUBLIC_POLLINATIONS_IMAGE_MODEL || 'flux';
+      
+      const params = new URLSearchParams({
+        width,
+        height,
+        nologo: 'true',
+        model: defaultModel
+      });
+      
+      const token = process.env.NEXT_PUBLIC_POLLINATIONS_TOKEN || process.env.POLLINATIONS_API_KEY;
+      if (token) params.append('key', token);
+
+      const url = `https://gen.pollinations.ai/image/${encodeURIComponent(prompt)}?${params.toString()}`;
+
+      const response = await fetch(url, { method: "GET" });
 
       if (!response.ok) throw new Error("Failed to generate image");
 

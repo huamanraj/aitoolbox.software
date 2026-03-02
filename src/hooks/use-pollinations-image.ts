@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 
 export interface PollinationsImageOptions {
-  model?: 'flux' | 'turbo';
+  model?: string;
   width?: number;
   height?: number;
   seed?: number;
@@ -26,15 +26,16 @@ export function usePollinationsImage(
     }
 
     const generateImage = async () => {
-      // Clear previous image and set loading
       setImageUrl(null);
       setLoading(true);
       setError(null);
 
       try {
         const params = new URLSearchParams();
+        const defaultModel = process.env.NEXT_PUBLIC_POLLINATIONS_IMAGE_MODEL || 'flux';
+        const modelToUse = options.model || defaultModel;
         
-        if (options.model) params.append('model', options.model);
+        if (modelToUse) params.append('model', modelToUse);
         if (options.width) params.append('width', options.width.toString());
         if (options.height) params.append('height', options.height.toString());
         if (options.seed !== undefined) params.append('seed', options.seed.toString());
@@ -42,18 +43,14 @@ export function usePollinationsImage(
         if (options.enhance) params.append('enhance', 'true');
         if (options.private) params.append('private', 'true');
 
+        const token = process.env.NEXT_PUBLIC_POLLINATIONS_TOKEN || process.env.POLLINATIONS_API_KEY;
+        if (token) params.append('key', token);
+
         const encodedPrompt = encodeURIComponent(prompt);
-        const token = process.env.NEXT_PUBLIC_POLLINATIONS_TOKEN;
+        const baseUrl = `https://gen.pollinations.ai/image/${encodedPrompt}`;
         
-        const baseUrl = token 
-          ? `https://image.pollinations.ai/prompt/${encodedPrompt}?token=${token}`
-          : `https://image.pollinations.ai/prompt/${encodedPrompt}`;
+        const url = params.toString() ? `${baseUrl}?${params.toString()}` : baseUrl;
         
-        const url = params.toString() 
-          ? `${baseUrl}&${params.toString()}`
-          : baseUrl;
-        
-        // Wait for image to actually load before showing it
         const img = new Image();
         img.onload = () => {
           setImageUrl(url);

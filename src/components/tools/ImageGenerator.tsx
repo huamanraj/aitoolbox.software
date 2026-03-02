@@ -37,7 +37,7 @@ export const ImageGenerator = () => {
         model: 'flux'
       });
       
-      const token = process.env.NEXT_PUBLIC_POLLINATIONS_TOKEN || process.env.NEXT_PUBLIC_POLLINATIONS_API_KEY;
+      const token = process.env.NEXT_PUBLIC_POLLINATIONS_TOKEN || process.env.POLLINATIONS_API_KEY;
       if (token) params.append('key', token);
 
       const url = `https://gen.pollinations.ai/image/${encodeURIComponent(prompt)}?${params.toString()}`;

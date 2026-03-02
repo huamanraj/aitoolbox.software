@@ -41,7 +41,7 @@ export function usePollinationsImage(
         if (options.enhance) params.append('enhance', 'true');
         if (options.private) params.append('private', 'true');
 
-        const token = process.env.NEXT_PUBLIC_POLLINATIONS_TOKEN || process.env.NEXT_PUBLIC_POLLINATIONS_API_KEY;
+        const token = process.env.NEXT_PUBLIC_POLLINATIONS_TOKEN || process.env.POLLINATIONS_API_KEY;
         if (token) params.append('key', token);
 
         const encodedPrompt = encodeURIComponent(prompt);

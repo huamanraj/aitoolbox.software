@@ -43,7 +43,7 @@ export function usePollinationsText(
           stream: false,
         };
 
-        const token = process.env.NEXT_PUBLIC_POLLINATIONS_TOKEN || process.env.NEXT_PUBLIC_POLLINATIONS_API_KEY;
+        const token = process.env.NEXT_PUBLIC_POLLINATIONS_TOKEN || process.env.POLLINATIONS_API_KEY;
         const headers: HeadersInit = {
           'Content-Type': 'application/json',
           'Accept': 'application/json',
